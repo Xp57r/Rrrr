@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رسالة إلج بين النجوم</title>
+<meta name="claude:search" content="A friendship greeting page in Arabic. Enter a date code, then see fireworks, a days-together counter, a letter, a star heart and a music player on a dark starry background.">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0708;--ink:#f6ead6;--gold:#e9bd72;--dim:#a8988a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'Aref Ruqaa',serif;text-align:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+section{position:relative;min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 20px;gap:14px}
+h2{font-size:32px}p{line-height:1.9}small{color:var(--dim);font-size:15px}
+button{font:inherit;color:var(--ink);background:#ffffff0d;border:1px solid #ffffff14;border-radius:50%;cursor:pointer}
+#pad{display:grid;grid-template-columns:repeat(3,64px);gap:14px;direction:ltr;margin-top:12px}
+#pad button{height:64px;font-size:25px}#pad button:active{background:#e9bd7240}
+#dots{direction:ltr;display:flex;gap:5px;font-size:22px}
+#dots span{width:18px;height:34px;border-bottom:2px solid #6b5a48}#dots span:nth-child(2n){margin-right:10px}
+.shake{animation:s .4s}@keyframes s{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#main,#snd{display:none}
+#snd{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;width:40px;height:40px;z-index:3}
+.big{font-size:52px;color:#f5d9a6;direction:ltr;text-shadow:0 0 18px #e9bd7266}
+#ring{position:relative;width:260px;height:260px;border:1px solid #e9bd7240;border-radius:50%}
+.c{position:absolute;width:70px;height:70px;border-radius:50%;background:#3a2222;border:1px solid #e9bd7255;display:flex;flex-direction:column;justify-content:center;font:bold 21px serif}
+.c i{font:normal 12px 'Aref Ruqaa';color:var(--dim)}
+#D{width:150px;height:150px;left:55px;top:55px;font-size:42px;background:#140c0a;box-shadow:0 0 35px #e9bd7255}
+#letter{background:linear-gradient(#24151299,#160d0d99);border:1px solid #e9bd7233;border-radius:20px;padding:24px 18px;max-width:420px;text-align:right}
+#letter p{margin-bottom:14px;font-size:19px;opacity:0;transform:translateY(12px);transition:1s}
+#letter p.on{opacity:1;transform:none}
+#sky{width:100%;max-width:360px;direction:ltr}
+#say{min-height:70px;font-size:20px}
+#moonbox{width:240px;height:240px;border-radius:50%;border:30px solid #b9832f;box-shadow:0 0 45px #e9bd7244,inset 0 0 20px #000;position:relative}
+#moon{position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 30% 35%,#0002 0 12%,#0000 13%),radial-gradient(circle at 65% 60%,#0003 0 17%,#0000 18%),radial-gradient(circle at 40% 72%,#0002 0 9%,#0000 10%),radial-gradient(circle at 35% 30%,#efe4cc,#8d7f6a)}
+.spin{animation:r 14s linear infinite}@keyframes r{to{transform:rotate(360deg)}}
+#bar{width:260px;height:3px;background:#ffffff1a;direction:ltr}#bar b{display:block;height:100%;width:0;background:var(--gold)}
+#play{width:62px;height:62px;background:#f0c77d;color:#2a1a0c;font-size:22px}
+</style></head><body>
+<canvas id="bg"></canvas><button id="snd" aria-label="الصوت">🔊</button>
+<section id="lock"><h2>اكتبي الرمز</h2><small>اليوم اللي صرنا بيه</small><div id="dots"></div><div id="pad"></div></section>
+<div id="main">
+<section><div class="big">01 Jan 2027</div><h2>كل عام وانتِ بخير يا بيستي</h2><div style="font-size:28px;color:var(--gold)">↓</div></section>
+<section><h2>بدايتنا</h2><p>سوا من 10-10-2026</p>
+<div id="ring"><div class="c" id="D"></div><div class="c" id="H" style="right:-8px;top:5px"></div><div class="c" id="S" style="left:-8px;top:5px"></div><div class="c" id="M" style="left:95px;bottom:-30px"></div></div>
+<p id="span" style="margin-top:34px"></p></section>
+<section><h2>رسالتي إلج</h2><div id="letter"></div></section>
+<section><h2>تدرين؟</h2><small id="hint">المسي النجمة اللي تلمع</small><svg id="sky" viewBox="0 0 300 260"></svg><p id="say"></p></section>
+<section><h2>أغنية إلج</h2><div id="moonbox"><div id="moon"></div></div><p style="font-size:24px">إنتِ نجمتي الما تنطفي</p><div id="bar"><b></b></div><button id="play" aria-label="تشغيل">▶</button><small>شغليها والكمر يدور إلج</small></section>
+</div>
+<script>
+const $=i=>document.getElementById(i),CODE='10102026',START=new Date(2026,9,10);
+const cv=$('bg'),x=cv.getContext('2d');let W,H,stars,sparks=[];
+function size(){W=cv.width=innerWidth;H=cv.height=innerHeight;stars=Array.from({length:700},(_,i)=>{const g=i<450,r=g?Math.random()**2*W*.55:0,a=Math.random()*7;return g?{r,a,s:Math.random()*1.5}:{X:Math.random()*W,Y:Math.random()*H,s:Math.random()*1.3}})}
+size();onresize=size;
+function boom(px=W*(.2+Math.random()*.6),py=H*(.1+Math.random()*.35)){for(let i=0;i<90;i++){const a=i/90*6.283,v=1+Math.random()*2.6;sparks.push({X:px,Y:py,u:Math.cos(a)*v,v:Math.sin(a)*v,l:1})}}
+(function draw(t){x.clearRect(0,0,W,H);const g=x.createRadialGradient(W/2,H*.55,0,W/2,H*.55,W*.45);g.addColorStop(0,'#e9bd7255');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,W,H);
+x.fillStyle='#f3d7a8';for(const s of stars){const a=s.a+t/30000;x.globalAlpha=.35+.35*Math.sin(t/700+s.s*9);x.fillRect(s.X??W/2+Math.cos(a)*s.r,s.Y??H*.55+Math.sin(a)*s.r*.65,s.s,s.s)}
+sparks=sparks.filter(p=>p.l>0);for(const p of sparks){p.X+=p.u;p.Y+=p.v;p.v+=.02;p.u*=.98;p.l-=.012;x.globalAlpha=Math.max(p.l,0);x.fillRect(p.X,p.Y,2,2)}
+x.globalAlpha=1;requestAnimationFrame(draw)})(0);
+
+let code='';
+const dots=()=>$('dots').innerHTML=[...Array(8)].map((_,i)=>`<span>${code[i]||''}</span>`).join('');dots();
+for(const k of [1,2,3,4,5,6,7,8,9,'',0,'⌫']){const b=document.createElement('button');b.textContent=k;if(k==='')b.style.visibility='hidden';
+b.onclick=()=>{code=k==='⌫'?code.slice(0,-1):(code+k).slice(0,8);dots();if(code.length<8)return;
+if(code===CODE||code==='20261010'){$('lock').style.display='none';$('main').style.display='block';$('snd').style.display='block';scrollTo(0,0);music(true);for(let i=0;i<6;i++)setTimeout(boom,i*500)}
+else{$('dots').className='shake';setTimeout(()=>{$('dots').className='';code='';dots()},500)}};$('pad').append(b)}
+
+function tick(){const n=new Date(),d=Math.max(0,n-START),f=(i,v,l)=>$(i).innerHTML=v+`<i>${l}</i>`;
+f('D',Math.floor(d/864e5),'يوم');f('H',Math.floor(d/36e5)%24,'ساعة');f('M',Math.floor(d/6e4)%60,'دقيقة');f('S',Math.floor(d/1e3)%60,'ثانية');
+let m=(n.getFullYear()-2026)*12+n.getMonth()-9-(n.getDate()<10?1:0);m=Math.max(0,m);const days=Math.max(0,Math.floor((n-new Date(2026,9+m,10))/864e5));
+$('span').textContent=`${Math.floor(m/12)} سنة و ${m%12} شهر و ${days} يوم`}
+tick();setInterval(tick,1000);
+
+const see=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('on')));
+['صديقتي وأختي اللي ما جابتها أمي، كل عام وانتِ أقرب وحدة لكلبي.','من عرفتج صارت الأيام أخف، والضحكة تطلع من الكلب.','إنتِ اللي تفهمني من نظرة، وتعرف سكوتي قبل حچيي.','أتمنى سنتج الجديدة تكون مليانة فرح ونجاح وكل شي تتمنينه.','وأوعدج أبقى يمج بالحلوة والمرة، بيست فرند للأبد 🤍'].forEach(t=>{const p=document.createElement('p');p.textContent=t;$('letter').append(p);see.observe(p)});
+
+const P=[[150,70],[190,35],[245,45],[275,95],[245,150],[150,235],[55,150],[25,95],[55,45],[110,35]];
+const T=['من يوم عرفتج تغيرت أيامي','وتدرين لو يرجع الزمن أختارج من جديد','أحب إنج تعرفين كل تفاصيلي','سوالفنا ما تخلص حتى لو للصبح','وزعلنا ما يطول أكثر من ساعة','إنتِ أماني وكاتمة أسراري','وكت ضيجتي أول وحدة أدورها','ضحكتج تعدل مزاجي','الله لا يحرمني منج','تدرين إني أحبج هواية؟ 🤍'];
+let at=0;
+function sky(){const done=at>=10,pts=P.slice(0,at).join(' ');
+$('sky').innerHTML=(done?`<polygon points="${pts}" fill="#d9777733" stroke="#e9bd72"/>`:`<polyline points="${pts}" fill="none" stroke="#e9bd72"/>`)+P.map(([a,b],i)=>`<text data-i="${i}" x="${a}" y="${b+9}" text-anchor="middle" font-size="${i===at?34:24}" fill="${i===at?'#fff':'#e9bd72'}" style="cursor:pointer">✦</text>`).join('')}
+$('sky').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;if(at<10){if(+i!==at)return;$('say').textContent=T[at++];sky();if(at===10){$('hint').textContent='المسي أي نجمة وترجع إلج كلمتها';boom(W/2,H*.45)}}else $('say').textContent=T[i]};sky();
+
+let ac,timer,step=0;const N=[523,659,784,659,880,784,659,587,523,587,659,784,698,659,587,523];
+function music(on){clearInterval(timer);timer=0;if(on){try{ac=ac||new AudioContext();ac.resume();timer=setInterval(()=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.value=N[step%16];g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+1.2);o.connect(g).connect(ac.destination);o.start();o.stop(t+1.2);$('bar').firstChild.style.width=(step++%16+1)/16*100+'%'},430)}catch(e){}}
+$('play').textContent=timer?'❚❚':'▶';$('snd').textContent=timer?'🔊':'🔇';$('moon').className=timer?'spin':''}
+$('play').onclick=$('snd').onclick=()=>music(!timer);
+</script></body></html>
